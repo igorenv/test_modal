@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Value Drivers</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: rgba(15,20,35,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 1080px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px 0;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #9CA3AF;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .close-btn:hover { color: #374151; }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 14px 24px 0;
+      border-bottom: 1.5px solid #E5E7EB;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 6px 6px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #6B7280;
+      border: 1.5px solid transparent;
+      border-bottom: none;
+      background: none;
+      transition: all 0.15s;
+      margin-bottom: -1.5px;
+      position: relative;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: #2563EB;
+      border-color: #E5E7EB;
+      border-bottom-color: #fff;
+    }
+
+    .tab-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab.active .tab-icon { background: #2563EB; }
+    .tab:not(.active) .tab-icon { background: #D1D5DB; }
+    .tab-icon svg { width: 8px; height: 8px; fill: #fff; }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 310px 1fr 285px;
+      min-height: 520px;
+    }
+
+    .col-left {
+      padding: 20px 0 20px 24px;
+      border-right: 1px solid #E5E7EB;
+      overflow-y: auto;
+      max-height: 560px;
+    }
+
+    .col-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .driver-item {
+      padding: 7px 12px 7px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #374151;
+      cursor: pointer;
+      transition: background 0.12s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-left: 2px solid transparent;
+    }
+
+    .driver-item:hover { background: #F9FAFB; }
+    .driver-item.active {
+      color: #2563EB;
+      border-left-color: #2563EB;
+      font-weight: 500;
+      background: #EFF6FF;
+    }
+
+    .col-mid {
+      padding: 20px 20px;
+      border-right: 1px solid #E5E7EB;
+    }
+
+    .detail-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .detail-desc {
+      font-size: 12px;
+      color: #6B7280;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 7px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #fff;
+    }
+    .option-item:hover { border-color: #93C5FD; background: #F8FAFF; }
+    .option-item.checked { border-color: #2563EB; background: #EFF6FF; }
+    .option-item.disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1.5px solid #D1D5DB;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .option-item.checked .checkbox {
+      background: #2563EB;
+      border-color: #2563EB;
+    }
+    .checkbox-check { display: none; }
+    .option-item.checked .checkbox-check { display: block; }
+
+    .option-text { font-size: 13px; font-weight: 500; color: #111827; }
+    .option-sub { font-size: 11px; color: #9CA3AF; }
+
+    .col-right {
+      padding: 20px 16px 20px 20px;
+      background: #F9FAFB;
+      overflow-y: auto;
+      max-height: 560px;
+    }
+
+    .assigned-item { margin-bottom: 16px; }
+
+    .assigned-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .assigned-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .diamond-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    @keyframes shiny-slide {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    .shimmer-title {
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      background-image: linear-gradient(
+        90deg,
+        #111827 25%,
+        #9CA3AF 45%,
+        #D1D5DB 50%,
+        #9CA3AF 55%,
+        #111827 75%
+      );
+      background-size: 200% auto;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shiny-slide 2.6s linear infinite;
+      transition: opacity 0.15s;
+    }
+    .shimmer-title:hover { opacity: 0.75; }
+
+    .assigned-bullet {
+      font-size: 12px;
+      color: #6B7280;
+      padding-left: 10px;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 3px;
+      line-height: 1.45;
+    }
+    .assigned-bullet::before { content: "•"; color: #9CA3AF; flex-shrink: 0; }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #EF4444;
+      opacity: 0.7;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 13px;
+      transition: opacity 0.15s;
+    }
+    .delete-btn:hover { opacity: 1; }
+
+    .modal-footer {
+      padding: 12px 24px;
+      border-top: 1px solid #E5E7EB;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #2563EB;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .footer-link:hover { opacity: 0.7; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #111827;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 9999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="modal">
+    <!-- Header -->
+    <div class="modal-header">
+      <span class="modal-title">Manage value drivers</span>
+      <button class="close-btn" title="Close">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active">
+        <span class="tab-icon">
+          <svg viewBox="0 0 8 8"><rect x="1" y="1" width="6" height="6" rx="1"/></svg>
+        </span>
+        Machining 01
+      </button>
+      <button class="tab">
+        <span class="tab-icon">
+          <svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>
+        </span>
+        Grinding 01
+      </button>
+      <button class="tab">
+        <span class="tab-icon">
+          <svg viewBox="0 0 8 8"><rect x="1" y="1" width="6" height="6" rx="1"/></svg>
+        </span>
+        Machining 02
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body">
+
+      <!-- Left -->
+      <div class="col-left">
+        <div class="col-label">Value drivers</div>
+        <div id="driver-list"></div>
+      </div>
+
+      <!-- Middle -->
+      <div class="col-mid">
+        <div class="detail-title" id="detail-title">Tool life</div>
+        <div class="detail-desc" id="detail-desc">High-performance fluids extend tool life and cut costs, especially when machining tough alloys like titanium or steel</div>
+
+        <div class="option-item disabled">
+          <div class="checkbox"></div>
+          <div>
+            <div class="option-text">Budget</div>
+            <div class="option-sub">Lorem ipsum</div>
+          </div>
+        </div>
+
+        <div class="option-item checked" id="opt-detailed" onclick="toggleOption(this)">
+          <div class="checkbox">
+            <svg class="checkbox-check" width="10" height="8" viewBox="0 0 10 8" fill="none">
+              <path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="option-text">Detailed</div>
+            <div class="option-sub">Lorem ipsum</div>
+          </div>
+        </div>
+
+        <div class="option-item disabled">
+          <div class="checkbox"></div>
+          <div>
+            <div class="option-text">Detailed with CO₂</div>
+            <div class="option-sub">Lorem ipsum</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="col-right">
+        <div class="col-label">Assigned value drivers</div>
+        <div id="assigned-list"></div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <a class="footer-link" onclick="showToast('Navigating to Machine and production data...')">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path d="M2 11L11 2M11 2H6M11 2V7" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Go to Machine and production data
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const drivers = [
+      "Metalworking fluid consumption","Sump life","Smell","Foam",
+      "Cleanliness of machines","Machine compatibility","Skin compatibility",
+      "Mist and smoke formation","Rejects","Quality of follow-up processes",
+      "Metalworking fluid monitoring and care","Tool life","Cycle time",
+      "Metalworking fluid re-use","Universal usability","Product properties",
+      "Filtration","Grinding wheel (-lifetime)","Condition of the oil (turbid, colour, viscosity)"
+    ];
+
+    const assigned = [
+      { title: "Metalworking fluid consumption", bullets: ["Different target concentration","Different top-up concentration","Different top-up volume"] },
+      { title: "Sump life", bullets: ["Different sump life","Unplanned machine downtime"] },
+      { title: "Machine compatibility", bullets: ["Reduced machine lifetime and increased cost for maintenance/repair"] },
+      { title: "Tool life", bullets: ["Detailed"] }
+    ];
+
+    function diamondSVG() {
+      const id = 'dg' + Math.random().toString(36).slice(2,7);
+      return `<svg class="diamond-icon" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${id}" x1="0" y1="0" x2="14" y2="14" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4DA5DE"/>
+            <stop offset="100%" stop-color="#007FD1"/>
+          </linearGradient>
+        </defs>
+        <path d="M7 1L13 7L7 13L1 7Z" fill="url(#${id})" stroke="url(#${id})" stroke-width="0.5"/>
+      </svg>`;
+    }
+
+    // Render left list
+    const driverList = document.getElementById('driver-list');
+    drivers.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'driver-item' + (d === 'Tool life' ? ' active' : '');
+      el.textContent = d;
+      el.onclick = () => {
+        document.querySelectorAll('.driver-item').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('detail-title').textContent = d;
+        document.getElementById('detail-desc').textContent = 'Select the measurement level that best fits your reporting needs for ' + d.toLowerCase() + '.';
+      };
+      driverList.appendChild(el);
+    });
+
+    // Render assigned list
+    const assignedList = document.getElementById('assigned-list');
+    assigned.forEach(a => {
+      const wrap = document.createElement('div');
+      wrap.className = 'assigned-item';
+
+      const header = document.createElement('div');
+      header.className = 'assigned-header';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'assigned-title-wrap';
+      titleWrap.innerHTML = diamondSVG();
+
+      const shimmer = document.createElement('a');
+      shimmer.className = 'shimmer-title';
+      shimmer.textContent = a.title;
+      shimmer.onclick = () => showToast('Navigating to: ' + a.title);
+
+      titleWrap.appendChild(shimmer);
+      header.appendChild(titleWrap);
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.innerHTML = `<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2.5a.5.5 0 01.5-.5h2a.5.5 0 01.5.5v1M5.5 6v3.5M7.5 6v3.5M3 3.5l.5 6.5a.5.5 0 00.5.5h5a.5.5 0 00.5-.5l.5-6.5" stroke="#EF4444" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      del.onclick = () => {
+        wrap.style.transition = 'opacity 0.25s';
+        wrap.style.opacity = '0';
+        setTimeout(() => wrap.remove(), 250);
+        showToast('Removed: ' + a.title);
+      };
+      header.appendChild(del);
+      wrap.appendChild(header);
+
+      a.bullets.forEach(b => {
+        const bEl = document.createElement('div');
+        bEl.className = 'assigned-bullet';
+        bEl.textContent = b;
+        wrap.appendChild(bEl);
+      });
+
+      assignedList.appendChild(wrap);
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      };
+    });
+
+    function toggleOption(el) {
+      el.classList.toggle('checked');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+  </script>
+</body>
+</html>
